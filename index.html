@@ -4,9 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>TrustPulse Shield</title>
-  <link rel="manifest" href="manifest.json?v=4" />
-  <link rel="icon" type="image/png" sizes="512x512" href="logo.png?v=4" />
-  <link rel="apple-touch-icon" href="logo.png?v=4" />
+  <link rel="preconnect" href="https://trustpulse-shield.streamlit.app" crossorigin />
+  <link rel="dns-prefetch" href="https://trustpulse-shield.streamlit.app" />
+  <link rel="manifest" href="manifest.json?v=5" />
+  <link rel="icon" type="image/png" sizes="512x512" href="logo.png?v=5" />
+  <link rel="apple-touch-icon" href="logo.png?v=5" />
   <meta name="theme-color" content="#0E1117" />
   <style>
     html, body {
@@ -16,6 +18,29 @@
       height: 100dvh;
       overflow: hidden;
       background: #0E1117;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    #splash {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: #0E1117;
+      color: #94A3B8;
+      z-index: 10;
+      transition: opacity 0.25s ease;
+    }
+    #splash img {
+      width: 96px;
+      height: 96px;
+      border-radius: 20px;
+    }
+    #splash.hide {
+      opacity: 0;
+      pointer-events: none;
     }
     iframe {
       border: none;
@@ -29,6 +54,14 @@
   </style>
 </head>
 <body>
-  <iframe src="https://trustpulse-shield.streamlit.app/?embed=true" allow="clipboard-read; clipboard-write"></iframe>
+  <div id="splash">
+    <img src="logo.png?v=5" alt="TrustPulse Shield" />
+    <div style="font-size: 0.9rem; letter-spacing: 0.08em;">Avvio TrustPulse Shield...</div>
+  </div>
+  <iframe
+    src="https://trustpulse-shield.streamlit.app/?embed=true"
+    allow="clipboard-read; clipboard-write"
+    onload="document.getElementById('splash').classList.add('hide')"
+  ></iframe>
 </body>
 </html>

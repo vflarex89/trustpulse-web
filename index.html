@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>TrustPulse Shield — Difesa Anti-Truffa AI</title>
-  <link rel="manifest" href="manifest.json?v=12" />
-  <link rel="icon" type="image/png" sizes="512x512" href="logo.png?v=12" />
-  <link rel="apple-touch-icon" href="logo.png?v=12" />
+  <title>TrustPulse Shield — Anti-Phishing & Anti-Fraud AI</title>
+  <link rel="manifest" href="manifest.json?v=13" />
+  <link rel="icon" type="image/png" sizes="512x512" href="logo.png?v=13" />
+  <link rel="apple-touch-icon" href="logo.png?v=13" />
   <meta name="theme-color" content="#0E1117" />
   <style>
     :root {
@@ -45,15 +45,40 @@
     .container {
       max-width: 980px;
       margin: 0 auto;
-      padding: 1.25rem 1rem 3.5rem 1rem;
+      padding: 0.9rem 1rem 3.5rem 1rem;
     }
+    .topbar {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 0.35rem;
+    }
+    .lang-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.38rem 1.85rem 0.38rem 0.7rem;
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      outline: none;
+      background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+      background-position: calc(100% - 14px) calc(50% - 2px), calc(100% - 9px) calc(50% - 2px);
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+    }
+    .lang-select:focus { border-color: var(--accent); }
+
     .hero {
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 1.25rem;
       flex-wrap: wrap;
-      padding: 0.5rem 0 1.25rem 0;
+      padding: 0.25rem 0 1.25rem 0;
     }
     .hero img {
       width: 96px;
@@ -388,78 +413,442 @@
 </head>
 <body>
   <div class="container">
+    <div class="topbar">
+      <select id="langSelect" class="lang-select" aria-label="Language" onchange="changeLanguage(this.value)">
+        <option value="it">🇮🇹 Italiano</option>
+        <option value="en">🇬🇧 English</option>
+        <option value="es">🇪🇸 Español</option>
+        <option value="fr">🇫🇷 Français</option>
+        <option value="de">🇩🇪 Deutsch</option>
+      </select>
+    </div>
+
     <header class="hero">
-      <img src="logo.png?v=12" alt="TrustPulse Shield" />
+      <img src="logo.png?v=13" alt="TrustPulse Shield" />
       <div class="brand">
         <div class="brand-top">TRUSTPULSE</div>
         <div class="brand-sub">SHIELD</div>
-        <p class="brand-slogan">Protezione anti-phishing &amp; anti-frode in tempo reale</p>
+        <p class="brand-slogan" id="uiSlogan"></p>
       </div>
     </header>
 
     <div class="tabs">
-      <button class="tab-btn active" id="tabBtnText" onclick="switchTab('text')">💬 Messaggio o Email</button>
-      <button class="tab-btn" id="tabBtnOcr" onclick="switchTab('ocr')">📸 Screenshot / Fattura</button>
+      <button class="tab-btn active" id="tabBtnText" onclick="switchTab('text')"></button>
+      <button class="tab-btn" id="tabBtnOcr" onclick="switchTab('ocr')"></button>
     </div>
 
     <section id="panelText" class="card">
-      <h4>Incolla il testo sospetto da verificare</h4>
-      <textarea id="inputText" placeholder="Esempio: 'AVVISO BANCA: Il tuo conto è stato sospeso, clicca qui...' oppure una richiesta di cambio IBAN..."></textarea>
+      <h4 id="uiTextHeading"></h4>
+      <textarea id="inputText"></textarea>
       <div class="btn-row">
-        <button class="btn btn-primary" id="btnScanText" onclick="analyzeText()">🛡️ Avvia Scansione</button>
-        <button class="btn btn-secondary" onclick="clearText()">🗑️ Svuota</button>
+        <button class="btn btn-primary" id="btnScanText" onclick="analyzeText()"></button>
+        <button class="btn btn-secondary" id="btnClearText" onclick="clearText()"></button>
       </div>
     </section>
 
     <section id="panelOcr" class="card hidden">
-      <h4>Carica uno screenshot WhatsApp, SMS, email o fattura</h4>
-      <p style="font-size:0.86rem;color:var(--muted);margin-top:0;">Supporta anche screenshot in modalità scura (Dark Mode) e foto di documenti cartacei.</p>
+      <h4 id="uiOcrHeading"></h4>
+      <p id="uiOcrSub" style="font-size:0.86rem;color:var(--muted);margin-top:0;"></p>
       <label class="upload-box" for="fileInput">
-        <div><strong>📤 Tocca per scegliere un'immagine</strong></div>
-        <div style="font-size:0.82rem;color:var(--muted);margin-top:0.25rem;">PNG, JPG, JPEG o WEBP</div>
+        <div><strong id="uiUploadTitle"></strong></div>
+        <div id="uiUploadSub" style="font-size:0.82rem;color:var(--muted);margin-top:0.25rem;"></div>
         <input type="file" id="fileInput" accept="image/*" onchange="handleFileSelect(event)" />
-        <img id="previewImg" class="preview-img hidden" alt="Anteprima" />
+        <img id="previewImg" class="preview-img hidden" alt="Preview" />
       </label>
       <div class="btn-row hidden" id="ocrActions">
-        <button class="btn btn-primary" id="btnScanOcr" onclick="analyzeImage()">🔍 Estrai Testo e Analizza</button>
-        <button class="btn btn-secondary" onclick="clearImage()">🗑️ Svuota</button>
+        <button class="btn btn-primary" id="btnScanOcr" onclick="analyzeImage()"></button>
+        <button class="btn btn-secondary" id="btnClearOcr" onclick="clearImage()"></button>
       </div>
     </section>
 
     <div id="loaderBox" class="loader-box hidden">
       <div class="spinner"></div>
-      <div id="loaderText" style="font-size:0.93rem;">🛡️ TrustPulse Shield sta analizzando link, IBAN e contesto psicologico...</div>
+      <div id="loaderText" style="font-size:0.93rem;"></div>
     </div>
 
     <div id="errorBox" class="verdict verdict-high hidden"></div>
     <div id="resultsRoot" class="hidden"></div>
 
     <details>
-      <summary>ℹ️ Come Funziona &amp; Privacy</summary>
-      <div style="margin-top:0.7rem;font-size:0.9rem;color:var(--muted);">
-        <p><strong>1. Controllo Tecnico Profondo:</strong> analizza link, domini appena registrati, estensioni a rischio e anomalie nei codici IBAN.</p>
-        <p><strong>2. Intelligenza Artificiale Contestuale:</strong> riconosce anche le truffe senza link (come <em>"Ciao mamma ho rotto il telefono"</em> o il falso CEO).</p>
-        <p style="margin-bottom:0;"><strong>🔒 Privacy:</strong> nessun testo o immagine viene salvato.</p>
-      </div>
+      <summary id="uiHowTitle"></summary>
+      <div id="uiHowBody" style="margin-top:0.7rem;font-size:0.9rem;color:var(--muted);"></div>
     </details>
 
     <div class="support-card">
-      <div style="font-size:0.9rem;">
-        <strong>Ti è utile TrustPulse Shield?</strong><br />
-        L'app è gratuita per tutti: un piccolo contributo aiuta a coprire i costi AI e migliorare lo scudo.
-      </div>
-      <a href="https://www.paypal.me/VBelfiore1989" target="_blank" rel="noopener noreferrer" class="support-btn">❤️ SUPPORTA L'APP</a>
+      <div id="uiSupportText" style="font-size:0.9rem;"></div>
+      <a id="uiSupportBtn" href="https://www.paypal.me/VBelfiore1989" target="_blank" rel="noopener noreferrer" class="support-btn"></a>
     </div>
 
-    <footer class="footer-note">
-      🛡️ <strong>TrustPulse Shield</strong> — Strumento di supporto alla prevenzione delle frodi digitali. In caso di dubbio su operazioni bancarie, contatta sempre la tua banca tramite i canali ufficiali.
-    </footer>
+    <footer id="uiFooter" class="footer-note"></footer>
   </div>
 
   <script>
     const API_BASE = "https://trustpulse-api-19g9.onrender.com";
     const APP_PUBLIC_URL = "https://vflarex89.github.io/trustpulse-web/";
     let selectedFile = null;
+    let lastResult = null;
+    let lastAnalyzedText = "";
+
+    const TRANSLATIONS = {
+      it: {
+        slogan: "Protezione anti-phishing & anti-frode in tempo reale",
+        tabText: "💬 Messaggio o Email",
+        tabOcr: "📸 Screenshot / Fattura",
+        textHeading: "Incolla il testo sospetto da verificare",
+        textPlaceholder: "Esempio: 'AVVISO BANCA: Il tuo conto è stato sospeso, clicca qui...' oppure una richiesta di cambio IBAN...",
+        btnScan: "🛡️ Avvia Scansione",
+        btnClear: "🗑️ Svuota",
+        ocrHeading: "Carica uno screenshot WhatsApp, SMS, email o fattura",
+        ocrSub: "Supporta anche screenshot in modalità scura (Dark Mode) e foto di documenti cartacei.",
+        uploadTitle: "📤 Tocca per scegliere un'immagine",
+        uploadSub: "PNG, JPG, JPEG o WEBP",
+        btnScanOcr: "🔍 Estrai Testo e Analizza",
+        loadingText: "🛡️ Analisi di link, IBAN e contesto psicologico in corso...",
+        loadingOcr: "👁️ Lettura ottica dello screenshot e analisi anti-frode in corso...",
+        errTitle: "⚠️ Errore",
+        errEmptyText: "Inserisci prima un testo da analizzare.",
+        errEmptyImg: "Carica prima uno screenshot da analizzare.",
+        errGeneric: "Impossibile contattare il server. Riprova tra pochi secondi.",
+        verdictLowTitle: (s) => `✅ NESSUNA MINACCIA EVIDENTE (${s}/10)`,
+        verdictLowDesc: "Non sono emersi indicatori tipici di phishing o manipolazione.",
+        catLow: "Messaggio apparentemente legittimo",
+        verdictMedTitle: (s) => `⚠️ ATTENZIONE — RICHIEDE VERIFICA (${s}/10)`,
+        verdictMedDesc: "Alcuni segnali richiedono prudenza. Contatta il mittente tramite un canale ufficiale.",
+        catMed: "Elementi insoliti rilevati",
+        verdictHighTitle: (s) => `🚨 ALTO RISCHIO DI TRUFFA (${s}/10)`,
+        verdictHighDesc: "Non cliccare su eventuali link, non fornire codici OTP e non effettuare pagamenti.",
+        catHigh: "Comunicazione altamente sospetta",
+        evalLabel: "Valutazione:",
+        metricGlobal: "Rischio Globale",
+        metricAi: "Score AI",
+        metricTech: "Score Tecnico",
+        cardAiTitle: "🧠 Valutazione AI & Ingegneria Sociale",
+        aiUnavailable: "Analisi AI temporaneamente non disponibile.",
+        actionLabel: "💡 Azione consigliata:",
+        triggersLabel: "Leve psicologiche:",
+        b2bLabel: "Alert Azienda / B2B:",
+        cardTechTitle: "🔍 Controlli Tecnici (URL, Domini & IBAN)",
+        techClean: "Nessun dominio sospetto, link ingannevole o IBAN anomalo rilevato.",
+        urlsLabel: "Link estratti:",
+        ocrSummary: "📝 Testo estratto dallo screenshot",
+        shareTitle: "📤 Condividi l'esito",
+        btnCopy: "📋 Copia testo",
+        btnCopied: "✅ Copiato!",
+        shareHeader: "🛡️ Analisi TrustPulse Shield",
+        shareOutcome: "Esito:",
+        shareCat: "Categoria:",
+        shareMsgLabel: "📩 Messaggio verificato:",
+        shareAnalysisLabel: "🔍 Analisi:",
+        shareAdviceLabel: "💡 Consiglio:",
+        shareHashtags: "#TrustPulseShield #AntiTruffa #SicurezzaDigitale",
+        badgeLow: (s) => `✅ CONTROLLO SUPERATO (${s}/10)`,
+        badgeMed: (s) => `⚠️ MESSAGGIO SOSPETTO (${s}/10)`,
+        badgeHigh: (s) => `🚨 ATTENZIONE TRUFFA (${s}/10)`,
+        defaultSummary: "Verifica completata tramite analisi tecnica e AI.",
+        defaultAction: "Non cliccare su link sospetti e verifica sempre tramite canali ufficiali.",
+        howTitle: "ℹ️ Come Funziona & Privacy",
+        howBody: `<p><strong>1. Controllo Tecnico Profondo:</strong> analizza link, domini appena registrati, estensioni a rischio e anomalie nei codici IBAN.</p><p><strong>2. Intelligenza Artificiale Contestuale:</strong> riconosce anche le truffe senza link (come <em>"Ciao mamma ho rotto il telefono"</em> o il falso CEO).</p><p style="margin-bottom:0;"><strong>🔒 Privacy:</strong> nessun testo o immagine viene salvato.</p>`,
+        supportText: `<strong>Ti è utile TrustPulse Shield?</strong><br />L'app è gratuita per tutti: un piccolo contributo aiuta a coprire i costi AI e migliorare lo scudo.`,
+        supportBtn: "❤️ SUPPORTA L'APP",
+        footer: `🛡️ <strong>TrustPulse Shield</strong> — Strumento di supporto alla prevenzione delle frodi digitali. In caso di dubbio su operazioni bancarie, contatta sempre la tua banca tramite i canali ufficiali.`
+      },
+      en: {
+        slogan: "Real-time anti-phishing & anti-fraud protection",
+        tabText: "💬 Message or Email",
+        tabOcr: "📸 Screenshot / Invoice",
+        textHeading: "Paste the suspicious text to verify",
+        textPlaceholder: "Example: 'BANK ALERT: Your account has been suspended, click here...' or an urgent IBAN change request...",
+        btnScan: "🛡️ Start Scan",
+        btnClear: "🗑️ Clear",
+        ocrHeading: "Upload a WhatsApp, SMS, email screenshot or invoice",
+        ocrSub: "Also supports Dark Mode screenshots and photos of paper documents.",
+        uploadTitle: "📤 Tap to choose an image",
+        uploadSub: "PNG, JPG, JPEG or WEBP",
+        btnScanOcr: "🔍 Extract Text & Analyze",
+        loadingText: "🛡️ Analyzing links, IBANs, and social engineering cues...",
+        loadingOcr: "👁️ Reading screenshot text and running anti-fraud checks...",
+        errTitle: "⚠️ Error",
+        errEmptyText: "Please enter some text to analyze first.",
+        errEmptyImg: "Please upload a screenshot to analyze first.",
+        errGeneric: "Unable to reach the server. Please try again in a few seconds.",
+        verdictLowTitle: (s) => `✅ NO OBVIOUS THREAT (${s}/10)`,
+        verdictLowDesc: "No typical phishing or manipulation indicators were found.",
+        catLow: "Apparently legitimate message",
+        verdictMedTitle: (s) => `⚠️ CAUTION — VERIFICATION NEEDED (${s}/10)`,
+        verdictMedDesc: "Some signals require caution. Contact the sender through an official channel.",
+        catMed: "Unusual elements detected",
+        verdictHighTitle: (s) => `🚨 HIGH SCAM RISK (${s}/10)`,
+        verdictHighDesc: "Do not click any links, do not share OTP codes, and do not make payments.",
+        catHigh: "Highly suspicious communication",
+        evalLabel: "Assessment:",
+        metricGlobal: "Overall Risk",
+        metricAi: "AI Score",
+        metricTech: "Technical Score",
+        cardAiTitle: "🧠 AI & Social Engineering Analysis",
+        aiUnavailable: "AI analysis temporarily unavailable.",
+        actionLabel: "💡 Recommended action:",
+        triggersLabel: "Psychological triggers:",
+        b2bLabel: "Business / B2B Alerts:",
+        cardTechTitle: "🔍 Technical Checks (URLs, Domains & IBAN)",
+        techClean: "No suspicious domains, deceptive links, or anomalous IBANs detected.",
+        urlsLabel: "Extracted links:",
+        ocrSummary: "📝 Text extracted from screenshot",
+        shareTitle: "📤 Share result",
+        btnCopy: "📋 Copy text",
+        btnCopied: "✅ Copied!",
+        shareHeader: "🛡️ TrustPulse Shield Analysis",
+        shareOutcome: "Result:",
+        shareCat: "Category:",
+        shareMsgLabel: "📩 Checked message:",
+        shareAnalysisLabel: "🔍 Analysis:",
+        shareAdviceLabel: "💡 Advice:",
+        shareHashtags: "#TrustPulseShield #AntiScam #DigitalSecurity",
+        badgeLow: (s) => `✅ CHECK PASSED (${s}/10)`,
+        badgeMed: (s) => `⚠️ SUSPICIOUS MESSAGE (${s}/10)`,
+        badgeHigh: (s) => `🚨 SCAM ALERT (${s}/10)`,
+        defaultSummary: "Verification completed through technical and AI analysis.",
+        defaultAction: "Do not click suspicious links and always verify via official channels.",
+        howTitle: "ℹ️ How It Works & Privacy",
+        howBody: `<p><strong>1. Deep Technical Check:</strong> inspects links, newly registered domains, risky extensions, and IBAN anomalies.</p><p><strong>2. Contextual AI:</strong> detects scams even without links (such as <em>"Hi Mom, I broke my phone"</em> or fake CEO fraud).</p><p style="margin-bottom:0;"><strong>🔒 Privacy:</strong> no text or image is ever stored.</p>`,
+        supportText: `<strong>Is TrustPulse Shield useful to you?</strong><br />The app is free for everyone: a small contribution helps cover AI costs and improve the shield.`,
+        supportBtn: "❤️ SUPPORT THE APP",
+        footer: `🛡️ <strong>TrustPulse Shield</strong> — Digital fraud prevention support tool. When in doubt about banking transactions, always contact your bank via official channels.`
+      },
+      es: {
+        slogan: "Protección anti-phishing y antifraude en tiempo real",
+        tabText: "💬 Mensaje o Correo",
+        tabOcr: "📸 Captura / Factura",
+        textHeading: "Pega el texto sospechoso para verificar",
+        textPlaceholder: "Ejemplo: 'AVISO BANCO: Tu cuenta ha sido suspendida, haz clic aquí...' o un cambio urgente de IBAN...",
+        btnScan: "🛡️ Iniciar Escaneo",
+        btnClear: "🗑️ Limpiar",
+        ocrHeading: "Sube una captura de WhatsApp, SMS, correo o factura",
+        ocrSub: "Compatible también con capturas en modo oscuro y fotos de documentos en papel.",
+        uploadTitle: "📤 Toca para elegir una imagen",
+        uploadSub: "PNG, JPG, JPEG o WEBP",
+        btnScanOcr: "🔍 Extraer Texto y Analizar",
+        loadingText: "🛡️ Analizando enlaces, IBAN y contexto psicológico...",
+        loadingOcr: "👁️ Leyendo captura y ejecutando análisis antifraude...",
+        errTitle: "⚠️ Error",
+        errEmptyText: "Introduce primero un texto para analizar.",
+        errEmptyImg: "Sube primero una captura para analizar.",
+        errGeneric: "No se pudo conectar con el servidor. Inténtalo de nuevo en unos segundos.",
+        verdictLowTitle: (s) => `✅ SIN AMENAZA EVIDENTE (${s}/10)`,
+        verdictLowDesc: "No se detectaron indicadores típicos de phishing o manipulación.",
+        catLow: "Mensaje aparentemente legítimo",
+        verdictMedTitle: (s) => `⚠️ ATENCIÓN — REQUIERE VERIFICACIÓN (${s}/10)`,
+        verdictMedDesc: "Algunas señales requieren precaución. Contacta al remitente por un canal oficial.",
+        catMed: "Elementos inusuales detectados",
+        verdictHighTitle: (s) => `🚨 ALTO RIESGO DE ESTAFA (${s}/10)`,
+        verdictHighDesc: "No hagas clic en enlaces, no compartas códigos OTP ni realices pagos.",
+        catHigh: "Comunicación altamente sospechosa",
+        evalLabel: "Evaluación:",
+        metricGlobal: "Riesgo Global",
+        metricAi: "Puntuación IA",
+        metricTech: "Puntuación Técnica",
+        cardAiTitle: "🧠 Evaluación IA e Ingeniería Social",
+        aiUnavailable: "Análisis de IA no disponible temporalmente.",
+        actionLabel: "💡 Acción recomendada:",
+        triggersLabel: "Palancas psicológicas:",
+        b2bLabel: "Alertas Empresa / B2B:",
+        cardTechTitle: "🔍 Controles Técnicos (URL, Dominios e IBAN)",
+        techClean: "No se detectaron dominios sospechosos, enlaces engañosos ni IBAN anómalos.",
+        urlsLabel: "Enlaces extraídos:",
+        ocrSummary: "📝 Texto extraído de la captura",
+        shareTitle: "📤 Compartir resultado",
+        btnCopy: "📋 Copiar texto",
+        btnCopied: "✅ ¡Copiado!",
+        shareHeader: "🛡️ Análisis TrustPulse Shield",
+        shareOutcome: "Resultado:",
+        shareCat: "Categoría:",
+        shareMsgLabel: "📩 Mensaje verificado:",
+        shareAnalysisLabel: "🔍 Análisis:",
+        shareAdviceLabel: "💡 Consejo:",
+        shareHashtags: "#TrustPulseShield #AntiEstafa #SeguridadDigital",
+        badgeLow: (s) => `✅ CONTROL SUPERADO (${s}/10)`,
+        badgeMed: (s) => `⚠️ MENSAJE SOSPECHOSO (${s}/10)`,
+        badgeHigh: (s) => `🚨 ALERTA DE ESTAFA (${s}/10)`,
+        defaultSummary: "Verificación completada mediante análisis técnico e IA.",
+        defaultAction: "No hagas clic en enlaces sospechosos y verifica siempre por canales oficiales.",
+        howTitle: "ℹ️ Cómo Funciona y Privacidad",
+        howBody: `<p><strong>1. Control Técnico Profundo:</strong> analiza enlaces, dominios recién registrados, extensiones de riesgo y anomalías en IBAN.</p><p><strong>2. IA Contextual:</strong> detecta estafas incluso sin enlaces (como <em>"Hola mamá, se me rompió el teléfono"</em> o fraude del CEO).</p><p style="margin-bottom:0;"><strong>🔒 Privacidad:</strong> no se guarda ningún texto ni imagen.</p>`,
+        supportText: `<strong>¿Te resulta útil TrustPulse Shield?</strong><br />La app es gratuita para todos: una pequeña contribución ayuda a cubrir los costes de IA y mejorar el escudo.`,
+        supportBtn: "❤️ APOYAR LA APP",
+        footer: `🛡️ <strong>TrustPulse Shield</strong> — Herramienta de apoyo para prevenir fraudes digitales. Ante cualquier duda bancaria, contacta siempre con tu banco por canales oficiales.`
+      },
+      fr: {
+        slogan: "Protection anti-phishing & anti-fraude en temps réel",
+        tabText: "💬 Message ou E-mail",
+        tabOcr: "📸 Capture / Facture",
+        textHeading: "Collez le texte suspect à vérifier",
+        textPlaceholder: "Exemple : 'ALERTE BANQUE : Votre compte a été suspendu, cliquez ici...' ou un changement d'IBAN urgent...",
+        btnScan: "🛡️ Lancer l'Analyse",
+        btnClear: "🗑️ Effacer",
+        ocrHeading: "Importez une capture WhatsApp, SMS, e-mail ou facture",
+        ocrSub: "Prend aussi en charge les captures en mode sombre et les photos de documents papier.",
+        uploadTitle: "📤 Appuyez pour choisir une image",
+        uploadSub: "PNG, JPG, JPEG ou WEBP",
+        btnScanOcr: "🔍 Extraire et Analyser",
+        loadingText: "🛡️ Analyse des liens, IBAN et leviers psychologiques...",
+        loadingOcr: "👁️ Lecture de la capture et analyse anti-fraude en cours...",
+        errTitle: "⚠️ Erreur",
+        errEmptyText: "Veuillez d'abord saisir un texte à analyser.",
+        errEmptyImg: "Veuillez d'abord importer une capture à analyser.",
+        errGeneric: "Impossible de joindre le serveur. Réessayez dans quelques secondes.",
+        verdictLowTitle: (s) => `✅ AUCUNE MENACE ÉVIDENTE (${s}/10)`,
+        verdictLowDesc: "Aucun indicateur typique de phishing ou de manipulation n'a été détecté.",
+        catLow: "Message apparemment légitime",
+        verdictMedTitle: (s) => `⚠️ ATTENTION — VÉRIFICATION REQUISE (${s}/10)`,
+        verdictMedDesc: "Certains signaux appellent à la prudence. Contactez l'expéditeur via un canal officiel.",
+        catMed: "Éléments inhabituels détectés",
+        verdictHighTitle: (s) => `🚨 RISQUE ÉLEVÉ D'ARNAQUE (${s}/10)`,
+        verdictHighDesc: "Ne cliquez sur aucun lien, ne partagez aucun code OTP et n'effectuez aucun paiement.",
+        catHigh: "Communication hautement suspecte",
+        evalLabel: "Évaluation :",
+        metricGlobal: "Risque Global",
+        metricAi: "Score IA",
+        metricTech: "Score Technique",
+        cardAiTitle: "🧠 Évaluation IA & Ingénierie Sociale",
+        aiUnavailable: "Analyse IA temporairement indisponible.",
+        actionLabel: "💡 Action recommandée :",
+        triggersLabel: "Leviers psychologiques :",
+        b2bLabel: "Alertes Entreprise / B2B :",
+        cardTechTitle: "🔍 Contrôles Techniques (URL, Domaines & IBAN)",
+        techClean: "Aucun domaine suspect, lien trompeur ou IBAN anormal détecté.",
+        urlsLabel: "Liens extraits :",
+        ocrSummary: "📝 Texte extrait de la capture",
+        shareTitle: "📤 Partager le résultat",
+        btnCopy: "📋 Copier le texte",
+        btnCopied: "✅ Copié !",
+        shareHeader: "🛡️ Analyse TrustPulse Shield",
+        shareOutcome: "Résultat :",
+        shareCat: "Catégorie :",
+        shareMsgLabel: "📩 Message vérifié :",
+        shareAnalysisLabel: "🔍 Analyse :",
+        shareAdviceLabel: "💡 Conseil :",
+        shareHashtags: "#TrustPulseShield #AntiArnaque #SécuritéNumérique",
+        badgeLow: (s) => `✅ CONTRÔLE RÉUSSI (${s}/10)`,
+        badgeMed: (s) => `⚠️ MESSAGE SUSPECT (${s}/10)`,
+        badgeHigh: (s) => `🚨 ALERTE ARNAQUE (${s}/10)`,
+        defaultSummary: "Vérification effectuée par analyse technique et IA.",
+        defaultAction: "Ne cliquez pas sur les liens suspects et vérifiez toujours via les canaux officiels.",
+        howTitle: "ℹ️ Fonctionnement & Confidentialité",
+        howBody: `<p><strong>1. Contrôle Technique Approfondi :</strong> analyse les liens, domaines récents, extensions à risque et anomalies IBAN.</p><p><strong>2. IA Contextuelle :</strong> détecte aussi les arnaques sans lien (comme <em>« Coucou maman j'ai cassé mon téléphone »</em> ou fraude au président).</p><p style="margin-bottom:0;"><strong>🔒 Confidentialité :</strong> aucun texte ni image n'est conservé.</p>`,
+        supportText: `<strong>TrustPulse Shield vous est utile ?</strong><br />L'application est gratuite pour tous : une petite contribution aide à couvrir les coûts d'IA et à améliorer le bouclier.`,
+        supportBtn: "❤️ SOUTENIR L'APP",
+        footer: `🛡️ <strong>TrustPulse Shield</strong> — Outil d'aide à la prévention des fraudes numériques. En cas de doute bancaire, contactez toujours votre banque par les canaux officiels.`
+      },
+      de: {
+        slogan: "Echtzeit-Schutz vor Phishing & Betrug",
+        tabText: "💬 Nachricht oder E-Mail",
+        tabOcr: "📸 Screenshot / Rechnung",
+        textHeading: "Verdächtigen Text zur Prüfung einfügen",
+        textPlaceholder: "Beispiel: 'BANKWARNUNG: Ihr Konto wurde gesperrt, klicken Sie hier...' oder eine dringende IBAN-Änderung...",
+        btnScan: "🛡️ Scan Starten",
+        btnClear: "🗑️ Leeren",
+        ocrHeading: "WhatsApp-, SMS-, E-Mail-Screenshot oder Rechnung hochladen",
+        ocrSub: "Unterstützt auch Dark-Mode-Screenshots und Fotos von Papierdokumenten.",
+        uploadTitle: "📤 Tippen, um ein Bild auszuwählen",
+        uploadSub: "PNG, JPG, JPEG oder WEBP",
+        btnScanOcr: "🔍 Text Extrahieren & Prüfen",
+        loadingText: "🛡️ Links, IBANs und psychologische Muster werden analysiert...",
+        loadingOcr: "👁️ Screenshot wird ausgelesen und auf Betrug geprüft...",
+        errTitle: "⚠️ Fehler",
+        errEmptyText: "Bitte gib zuerst einen Text zur Analyse ein.",
+        errEmptyImg: "Bitte lade zuerst einen Screenshot hoch.",
+        errGeneric: "Server nicht erreichbar. Bitte versuche es in wenigen Sekunden erneut.",
+        verdictLowTitle: (s) => `✅ KEINE OFFENSICHTLICHE BEDROHUNG (${s}/10)`,
+        verdictLowDesc: "Es wurden keine typischen Phishing- oder Manipulationsmerkmale gefunden.",
+        catLow: "Offenbar legitime Nachricht",
+        verdictMedTitle: (s) => `⚠️ ACHTUNG — PRÜFUNG ERFORDERLICH (${s}/10)`,
+        verdictMedDesc: "Einige Signale erfordern Vorsicht. Kontaktiere den Absender über einen offiziellen Kanal.",
+        catMed: "Ungewöhnliche Elemente erkannt",
+        verdictHighTitle: (s) => `🚨 HOHES BETRUGSRISIKO (${s}/10)`,
+        verdictHighDesc: "Klicke auf keine Links, gib keine OTP-Codes weiter und leiste keine Zahlungen.",
+        catHigh: "Äußerst verdächtige Kommunikation",
+        evalLabel: "Bewertung:",
+        metricGlobal: "Gesamtrisiko",
+        metricAi: "KI-Score",
+        metricTech: "Technik-Score",
+        cardAiTitle: "🧠 KI- & Social-Engineering-Bewertung",
+        aiUnavailable: "KI-Analyse vorübergehend nicht verfügbar.",
+        actionLabel: "💡 Empfohlene Maßnahme:",
+        triggersLabel: "Psychologische Hebel:",
+        b2bLabel: "Unternehmens- / B2B-Warnungen:",
+        cardTechTitle: "🔍 Technische Prüfungen (URLs, Domains & IBAN)",
+        techClean: "Keine verdächtigen Domains, irreführenden Links oder auffälligen IBANs erkannt.",
+        urlsLabel: "Extrahierte Links:",
+        ocrSummary: "📝 Aus dem Screenshot extrahierter Text",
+        shareTitle: "📤 Ergebnis teilen",
+        btnCopy: "📋 Text kopieren",
+        btnCopied: "✅ Kopiert!",
+        shareHeader: "🛡️ TrustPulse Shield Analyse",
+        shareOutcome: "Ergebnis:",
+        shareCat: "Kategorie:",
+        shareMsgLabel: "📩 Geprüfte Nachricht:",
+        shareAnalysisLabel: "🔍 Analyse:",
+        shareAdviceLabel: "💡 Empfehlung:",
+        shareHashtags: "#TrustPulseShield #AntiBetrug #DigitaleSicherheit",
+        badgeLow: (s) => `✅ PRÜFUNG BESTANDEN (${s}/10)`,
+        badgeMed: (s) => `⚠️ VERDÄCHTIGE NACHRICHT (${s}/10)`,
+        badgeHigh: (s) => `🚨 BETRUGSWARNUNG (${s}/10)`,
+        defaultSummary: "Prüfung durch technische Analyse und KI abgeschlossen.",
+        defaultAction: "Klicke nicht auf verdächtige Links und prüfe alles über offizielle Kanäle.",
+        howTitle: "ℹ️ Funktionsweise & Datenschutz",
+        howBody: `<p><strong>1. Tiefe Technische Prüfung:</strong> prüft Links, neu registrierte Domains, riskante Endungen und IBAN-Auffälligkeiten.</p><p><strong>2. Kontextuelle KI:</strong> erkennt Betrug auch ohne Links (z. B. <em>„Hallo Mama, mein Handy ist kaputt“</em> oder Chef-Betrug).</p><p style="margin-bottom:0;"><strong>🔒 Datenschutz:</strong> Es werden weder Texte noch Bilder gespeichert.</p>`,
+        supportText: `<strong>Ist TrustPulse Shield hilfreich für dich?</strong><br />Die App ist für alle kostenlos: Ein kleiner Beitrag hilft, die KI-Kosten zu decken und den Schutz zu verbessern.`,
+        supportBtn: "❤️ APP UNTERSTÜTZEN",
+        footer: `🛡️ <strong>TrustPulse Shield</strong> — Unterstützung zur Prävention digitaler Betrugsversuche. Kontaktiere bei Bankfragen immer deine Bank über offizielle Kanäle.`
+      }
+    };
+
+    function detectInitialLang() {
+      const saved = localStorage.getItem("tps_lang");
+      if (saved && TRANSLATIONS[saved]) return saved;
+      const browser = (navigator.language || "it").toLowerCase().slice(0, 2);
+      return TRANSLATIONS[browser] ? browser : "it";
+    }
+
+    let currentLang = detectInitialLang();
+
+    function t() {
+      return TRANSLATIONS[currentLang] || TRANSLATIONS.it;
+    }
+
+    function applyLanguage() {
+      const tr = t();
+      document.documentElement.lang = currentLang;
+      document.getElementById("langSelect").value = currentLang;
+      document.getElementById("uiSlogan").textContent = tr.slogan;
+      document.getElementById("tabBtnText").textContent = tr.tabText;
+      document.getElementById("tabBtnOcr").textContent = tr.tabOcr;
+      document.getElementById("uiTextHeading").textContent = tr.textHeading;
+      document.getElementById("inputText").placeholder = tr.textPlaceholder;
+      document.getElementById("btnScanText").textContent = tr.btnScan;
+      document.getElementById("btnClearText").textContent = tr.btnClear;
+      document.getElementById("uiOcrHeading").textContent = tr.ocrHeading;
+      document.getElementById("uiOcrSub").textContent = tr.ocrSub;
+      document.getElementById("uiUploadTitle").textContent = tr.uploadTitle;
+      document.getElementById("uiUploadSub").textContent = tr.uploadSub;
+      document.getElementById("btnScanOcr").textContent = tr.btnScanOcr;
+      document.getElementById("btnClearOcr").textContent = tr.btnClear;
+      document.getElementById("uiHowTitle").textContent = tr.howTitle;
+      document.getElementById("uiHowBody").innerHTML = tr.howBody;
+      document.getElementById("uiSupportText").innerHTML = tr.supportText;
+      document.getElementById("uiSupportBtn").textContent = tr.supportBtn;
+      document.getElementById("uiFooter").innerHTML = tr.footer;
+
+      if (lastResult && !document.getElementById("resultsRoot").classList.contains("hidden")) {
+        renderResults(lastResult, lastAnalyzedText, false);
+      }
+    }
+
+    function changeLanguage(lang) {
+      if (!TRANSLATIONS[lang]) return;
+      currentLang = lang;
+      localStorage.setItem("tps_lang", lang);
+      applyLanguage();
+    }
 
     const ICONS = {
       wa: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m.01 1.67c2.2 0 4.26.86 5.82 2.42a8.225 8.225 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.24 8.23-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.18 8.18 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.26-8.24M8.53 7.33c-.16 0-.43.06-.66.31-.22.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.08.15-1.18-.06-.1-.22-.16-.47-.28-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.47z"/></svg>`,
@@ -470,6 +859,7 @@
       tt: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>`
     };
 
+    applyLanguage();
     fetch(`${API_BASE}/health`).catch(() => {});
 
     function switchTab(tab) {
@@ -481,11 +871,15 @@
 
     function clearText() {
       document.getElementById("inputText").value = "";
+      lastResult = null;
+      lastAnalyzedText = "";
       hideFeedback();
     }
 
     function clearImage() {
       selectedFile = null;
+      lastResult = null;
+      lastAnalyzedText = "";
       document.getElementById("fileInput").value = "";
       document.getElementById("previewImg").classList.add("hidden");
       document.getElementById("ocrActions").classList.add("hidden");
@@ -521,7 +915,7 @@
 
     function showError(msg) {
       const box = document.getElementById("errorBox");
-      box.innerHTML = `<h3>⚠️ Errore</h3><p>${escapeHtml(msg)}</p>`;
+      box.innerHTML = `<h3>${t().errTitle}</h3><p>${escapeHtml(msg)}</p>`;
       box.classList.remove("hidden");
     }
 
@@ -549,21 +943,23 @@
       const text = document.getElementById("inputText").value.trim();
       hideFeedback();
       if (!text) {
-        showError("Inserisci prima un testo da analizzare.");
+        showError(t().errEmptyText);
         return;
       }
-      setLoading(true, "🛡️ Analisi di link, IBAN e contesto psicologico in corso...");
+      setLoading(true, t().loadingText);
       try {
         const res = await fetch(`${API_BASE}/api/analyze-text`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text })
+          body: JSON.stringify({ text, lang: currentLang })
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || "Errore durante la scansione.");
-        renderResults(data, text);
+        if (!res.ok) throw new Error(data.detail || t().errGeneric);
+        lastResult = data;
+        lastAnalyzedText = text;
+        renderResults(data, text, true);
       } catch (err) {
-        showError(err.message || "Impossibile contattare il server. Riprova tra pochi secondi.");
+        showError(err.message || t().errGeneric);
       } finally {
         setLoading(false);
       }
@@ -572,47 +968,52 @@
     async function analyzeImage() {
       hideFeedback();
       if (!selectedFile) {
-        showError("Carica prima uno screenshot da analizzare.");
+        showError(t().errEmptyImg);
         return;
       }
-      setLoading(true, "👁️ Lettura ottica dello screenshot e analisi anti-frode in corso...");
+      setLoading(true, t().loadingOcr);
       try {
         const fd = new FormData();
         fd.append("file", selectedFile);
+        fd.append("lang", currentLang);
         const res = await fetch(`${API_BASE}/api/analyze-image`, {
           method: "POST",
           body: fd
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || "Errore durante la lettura dell'immagine.");
-        renderResults(data, data.extracted_text || "");
+        if (!res.ok) throw new Error(data.detail || t().errGeneric);
+        lastResult = data;
+        lastAnalyzedText = data.extracted_text || "";
+        renderResults(data, lastAnalyzedText, true);
       } catch (err) {
-        showError(err.message || "Impossibile analizzare l'immagine. Riprova tra pochi secondi.");
+        showError(err.message || t().errGeneric);
       } finally {
         setLoading(false);
       }
     }
 
     function buildShareText(analyzedText, finalScore, category, ai) {
+      const tr = t();
       const scoreStr = formatTenScale(finalScore);
-      let badge = `✅ CONTROLLO SUPERATO (${scoreStr}/10)`;
-      if (finalScore >= 75) badge = `🚨 ATTENZIONE TRUFFA (${scoreStr}/10)`;
-      else if (finalScore >= 35) badge = `⚠️ MESSAGGIO SOSPETTO (${scoreStr}/10)`;
+      let badge = tr.badgeLow(scoreStr);
+      if (finalScore >= 75) badge = tr.badgeHigh(scoreStr);
+      else if (finalScore >= 35) badge = tr.badgeMed(scoreStr);
 
       let cleaned = analyzedText.trim().replace(/\s+/g, " ");
       if (cleaned.length > 260) cleaned = cleaned.slice(0, 257) + "...";
 
-      let summary = ai.available && ai.explanation ? ai.explanation.trim() : "Verifica completata tramite analisi tecnica e AI.";
+      let summary = ai.available && ai.explanation ? ai.explanation.trim() : tr.defaultSummary;
       if (summary.length > 220) summary = summary.slice(0, 217) + "...";
 
       const action = ai.available && ai.recommended_action
         ? ai.recommended_action.trim()
-        : "Non cliccare su link sospetti e verifica sempre tramite canali ufficiali.";
+        : tr.defaultAction;
 
-      return `🛡️ Analisi TrustPulse Shield\nEsito: ${badge}\nCategoria: ${category}\n\n📩 Messaggio verificato:\n"${cleaned}"\n\n🔍 Analisi: ${summary}\n\n💡 Consiglio: ${action}\n\n#TrustPulseShield #AntiTruffa #SicurezzaDigitale`;
+      return `${tr.shareHeader}\n${tr.shareOutcome} ${badge}\n${tr.shareCat} ${category}\n\n${tr.shareMsgLabel}\n"${cleaned}"\n\n${tr.shareAnalysisLabel} ${summary}\n\n${tr.shareAdviceLabel} ${action}\n\n${tr.shareHashtags}`;
     }
 
-    function renderResults(data, analyzedText) {
+    function renderResults(data, analyzedText, shouldScroll = true) {
+      const tr = t();
       const finalScore = Number(data.final_score) || 0;
       const techScore = Number(data.tech_score) || 0;
       const ai = data.ai || {};
@@ -621,43 +1022,43 @@
       const techStr = `${formatTenScale(techScore)}/10`;
 
       let verdictClass = "verdict-low";
-      let verdictTitle = `✅ NESSUNA MINACCIA EVIDENTE (${finalStr}/10)`;
-      let verdictDesc = "Non sono emersi indicatori tipici di phishing o manipolazione.";
-      let cat = ai.available && ai.scam_category ? ai.scam_category : "Messaggio apparentemente legittimo";
+      let verdictTitle = tr.verdictLowTitle(finalStr);
+      let verdictDesc = tr.verdictLowDesc;
+      let cat = ai.available && ai.scam_category ? ai.scam_category : tr.catLow;
       let barColor = "#16A34A";
 
       if (finalScore >= 75) {
         verdictClass = "verdict-high";
-        verdictTitle = `🚨 ALTO RISCHIO DI TRUFFA (${finalStr}/10)`;
-        verdictDesc = "Non cliccare su eventuali link, non fornire codici OTP e non effettuare pagamenti.";
-        cat = ai.available && ai.scam_category ? ai.scam_category : "Comunicazione altamente sospetta";
+        verdictTitle = tr.verdictHighTitle(finalStr);
+        verdictDesc = tr.verdictHighDesc;
+        cat = ai.available && ai.scam_category ? ai.scam_category : tr.catHigh;
         barColor = "#DC2626";
       } else if (finalScore >= 35) {
         verdictClass = "verdict-medium";
-        verdictTitle = `⚠️ ATTENZIONE — RICHIEDE VERIFICA (${finalStr}/10)`;
-        verdictDesc = "Alcuni segnali richiedono prudenza. Contatta il mittente tramite un canale ufficiale.";
-        cat = ai.available && ai.scam_category ? ai.scam_category : "Elementi insoliti rilevati";
+        verdictTitle = tr.verdictMedTitle(finalStr);
+        verdictDesc = tr.verdictMedDesc;
+        cat = ai.available && ai.scam_category ? ai.scam_category : tr.catMed;
         barColor = "#D97706";
       }
 
       const ocrDetails = data.extracted_text
-        ? `<details style="margin:0 0 1rem 0;"><summary>📝 Testo estratto dallo screenshot</summary><pre class="share-pre">${escapeHtml(data.extracted_text)}</pre></details>`
+        ? `<details style="margin:0 0 1rem 0;"><summary>${tr.ocrSummary}</summary><pre class="share-pre">${escapeHtml(data.extracted_text)}</pre></details>`
         : "";
 
       const triggersHtml = (ai.psychological_triggers || []).length
-        ? `<div style="margin-top:0.6rem;"><strong>Leve psicologiche:</strong><div>${ai.psychological_triggers.map(t => `<span class="pill-tag">🎯 ${escapeHtml(t)}</span>`).join("")}</div></div>`
+        ? `<div style="margin-top:0.6rem;"><strong>${tr.triggersLabel}</strong><div>${ai.psychological_triggers.map(item => `<span class="pill-tag">🎯 ${escapeHtml(item)}</span>`).join("")}</div></div>`
         : "";
 
       const b2bHtml = (ai.b2b_flags || []).length
-        ? `<div style="margin-top:0.6rem;"><strong>Alert Azienda / B2B:</strong><div>${ai.b2b_flags.map(f => `<span class="pill-warn">🏢 ${escapeHtml(f)}</span>`).join("")}</div></div>`
+        ? `<div style="margin-top:0.6rem;"><strong>${tr.b2bLabel}</strong><div>${ai.b2b_flags.map(f => `<span class="pill-warn">🏢 ${escapeHtml(f)}</span>`).join("")}</div></div>`
         : "";
 
       const techReasonsHtml = (data.tech_reasons || []).length
         ? `<ul style="padding-left:1.2rem;margin:0.4rem 0;">${data.tech_reasons.map(r => `<li>${formatReasonHtml(r)}</li>`).join("")}</ul>`
-        : `<p style="color:#16A34A;margin:0.4rem 0;">Nessun dominio sospetto, link ingannevole o IBAN anomalo rilevato.</p>`;
+        : `<p style="color:#16A34A;margin:0.4rem 0;">${tr.techClean}</p>`;
 
       const techUrlsHtml = (data.tech_urls || []).length
-        ? `<div style="margin-top:0.75rem;"><strong>Link estratti:</strong>${data.tech_urls.map(u => `<code class="url-code">${escapeHtml(u)}</code>`).join("")}</div>`
+        ? `<div style="margin-top:0.75rem;"><strong>${tr.urlsLabel}</strong>${data.tech_urls.map(u => `<code class="url-code">${escapeHtml(u)}</code>`).join("")}</div>`
         : "";
 
       const shareText = buildShareText(analyzedText, finalScore, cat, ai);
@@ -669,34 +1070,34 @@
         ${ocrDetails}
         <div class="verdict ${verdictClass}">
           <h3>${verdictTitle}</h3>
-          <p><strong>Valutazione:</strong> ${escapeHtml(cat)}<br />${verdictDesc}</p>
+          <p><strong>${tr.evalLabel}</strong> ${escapeHtml(cat)}<br />${verdictDesc}</p>
         </div>
 
         <div class="metrics">
-          <div class="metric-card"><div class="metric-label">Rischio Globale</div><div class="metric-val">${finalStr}/10</div></div>
-          <div class="metric-card"><div class="metric-label">Score AI</div><div class="metric-val">${aiStr}</div></div>
-          <div class="metric-card"><div class="metric-label">Score Tecnico</div><div class="metric-val">${techStr}</div></div>
+          <div class="metric-card"><div class="metric-label">${tr.metricGlobal}</div><div class="metric-val">${finalStr}/10</div></div>
+          <div class="metric-card"><div class="metric-label">${tr.metricAi}</div><div class="metric-val">${aiStr}</div></div>
+          <div class="metric-card"><div class="metric-label">${tr.metricTech}</div><div class="metric-val">${techStr}</div></div>
         </div>
 
         <div class="risk-track"><div class="risk-fill" style="width:${Math.min(Math.max(finalScore, 4), 100)}%;background:${barColor};"></div></div>
 
         <div class="grid-2">
           <div class="card">
-            <h4>🧠 Valutazione AI &amp; Ingegneria Sociale</h4>
-            <p style="margin:0.3rem 0;">${escapeHtml(ai.explanation || "Analisi AI temporaneamente non disponibile.")}</p>
-            ${ai.recommended_action ? `<div class="action-box"><strong>💡 Azione consigliata:</strong> ${escapeHtml(ai.recommended_action)}</div>` : ""}
+            <h4>${tr.cardAiTitle}</h4>
+            <p style="margin:0.3rem 0;">${escapeHtml(ai.explanation || tr.aiUnavailable)}</p>
+            ${ai.recommended_action ? `<div class="action-box"><strong>${tr.actionLabel}</strong> ${escapeHtml(ai.recommended_action)}</div>` : ""}
             ${triggersHtml}
             ${b2bHtml}
           </div>
           <div class="card">
-            <h4>🔍 Controlli Tecnici (URL, Domini &amp; IBAN)</h4>
+            <h4>${tr.cardTechTitle}</h4>
             ${techReasonsHtml}
             ${techUrlsHtml}
           </div>
         </div>
 
         <div class="card">
-          <h4>📤 Condividi l'esito</h4>
+          <h4>${tr.shareTitle}</h4>
           <div class="share-bar">
             <a href="https://api.whatsapp.com/send?text=${encText}" target="_blank" rel="noopener noreferrer" class="share-icon-btn btn-wa" title="WhatsApp" aria-label="WhatsApp">${ICONS.wa}</a>
             <a href="https://t.me/share/url?url=${encUrl}&text=${encText}" target="_blank" rel="noopener noreferrer" class="share-icon-btn btn-tg" title="Telegram" aria-label="Telegram">${ICONS.tg}</a>
@@ -704,21 +1105,23 @@
             <a href="https://www.threads.net/intent/post?text=${encText}" target="_blank" rel="noopener noreferrer" class="share-icon-btn btn-th" title="Threads" aria-label="Threads">${ICONS.th}</a>
             <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" class="share-icon-btn btn-ig" title="Instagram" aria-label="Instagram">${ICONS.ig}</a>
             <a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" class="share-icon-btn btn-tt" title="TikTok" aria-label="TikTok">${ICONS.tt}</a>
-            <button class="btn btn-secondary" onclick="copyShareText()" id="btnCopyShare" style="flex:0 0 auto;">📋 Copia testo</button>
+            <button class="btn btn-secondary" onclick="copyShareText()" id="btnCopyShare" style="flex:0 0 auto;">${tr.btnCopy}</button>
           </div>
           <pre class="share-pre" id="sharePre">${escapeHtml(shareText)}</pre>
         </div>
       `;
       root.classList.remove("hidden");
-      root.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (shouldScroll) {
+        root.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
     }
 
     function copyShareText() {
       const text = document.getElementById("sharePre").textContent;
       navigator.clipboard.writeText(text).then(() => {
         const btn = document.getElementById("btnCopyShare");
-        btn.textContent = "✅ Copiato!";
-        setTimeout(() => { btn.textContent = "📋 Copia testo"; }, 1800);
+        btn.textContent = t().btnCopied;
+        setTimeout(() => { btn.textContent = t().btnCopy; }, 1800);
       });
     }
   </script>

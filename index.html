@@ -6,9 +6,9 @@
   <title>TrustPulse Shield</title>
   <link rel="preconnect" href="https://trustpulse-shield.streamlit.app" crossorigin />
   <link rel="dns-prefetch" href="https://trustpulse-shield.streamlit.app" />
-  <link rel="manifest" href="manifest.json?v=5" />
-  <link rel="icon" type="image/png" sizes="512x512" href="logo.png?v=5" />
-  <link rel="apple-touch-icon" href="logo.png?v=5" />
+  <link rel="manifest" href="manifest.json?v=6" />
+  <link rel="icon" type="image/png" sizes="512x512" href="logo.png?v=6" />
+  <link rel="apple-touch-icon" href="logo.png?v=6" />
   <meta name="theme-color" content="#0E1117" />
   <style>
     html, body {
@@ -18,29 +18,26 @@
       height: 100dvh;
       overflow: hidden;
       background: #0E1117;
-      font-family: system-ui, -apple-system, sans-serif;
     }
-    #splash {
+    #loader {
       position: fixed;
       inset: 0;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 14px;
       background: #0E1117;
-      color: #94A3B8;
       z-index: 10;
-      transition: opacity 0.25s ease;
     }
-    #splash img {
-      width: 96px;
-      height: 96px;
-      border-radius: 20px;
+    .spinner {
+      width: 32px;
+      height: 32px;
+      border: 3px solid rgba(56, 189, 248, 0.2);
+      border-top-color: #38BDF8;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
     }
-    #splash.hide {
-      opacity: 0;
-      pointer-events: none;
+    @keyframes spin {
+      to { transform: rotate(360deg); }
     }
     iframe {
       border: none;
@@ -54,14 +51,11 @@
   </style>
 </head>
 <body>
-  <div id="splash">
-    <img src="logo.png?v=5" alt="TrustPulse Shield" />
-    <div style="font-size: 0.9rem; letter-spacing: 0.08em;">Avvio TrustPulse Shield...</div>
-  </div>
+  <div id="loader"><div class="spinner"></div></div>
   <iframe
     src="https://trustpulse-shield.streamlit.app/?embed=true"
     allow="clipboard-read; clipboard-write"
-    onload="document.getElementById('splash').classList.add('hide')"
+    onload="document.getElementById('loader').style.display='none'"
   ></iframe>
 </body>
 </html>

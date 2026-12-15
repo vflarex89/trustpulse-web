@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>TrustPulse Shield — Difesa Anti-Truffa AI</title>
-  <link rel="manifest" href="manifest.json?v=10" />
-  <link rel="icon" type="image/png" sizes="512x512" href="logo.png?v=10" />
-  <link rel="apple-touch-icon" href="logo.png?v=10" />
+  <link rel="manifest" href="manifest.json?v=11" />
+  <link rel="icon" type="image/png" sizes="512x512" href="logo.png?v=11" />
+  <link rel="apple-touch-icon" href="logo.png?v=11" />
   <meta name="theme-color" content="#0E1117" />
   <style>
     :root {
@@ -152,12 +152,15 @@
     }
 
     .upload-box {
+      display: block;
+      width: 100%;
       border: 2px dashed var(--border);
       border-radius: 14px;
-      padding: 1.4rem 1rem;
+      padding: 1.5rem 1rem;
       text-align: center;
       cursor: pointer;
       background: var(--bg);
+      overflow: hidden;
     }
     .upload-box input { display: none; }
     .preview-img {
@@ -274,6 +277,14 @@
       border-radius: 999px;
       margin: 0.2rem 0.3rem 0.2rem 0;
     }
+    .inline-code {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.1rem 0.35rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.84em;
+    }
     .url-code {
       display: block;
       background: var(--bg);
@@ -378,7 +389,7 @@
 <body>
   <div class="container">
     <header class="hero">
-      <img src="logo.png?v=10" alt="TrustPulse Shield" />
+      <img src="logo.png?v=11" alt="TrustPulse Shield" />
       <div class="brand">
         <div class="brand-top">TRUSTPULSE</div>
         <div class="brand-sub">SHIELD</div>
@@ -406,7 +417,7 @@
       <label class="upload-box" for="fileInput">
         <div><strong>📤 Tocca per scegliere un'immagine</strong></div>
         <div style="font-size:0.82rem;color:var(--muted);margin-top:0.25rem;">PNG, JPG, JPEG o WEBP</div>
-        <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp" onchange="handleFileSelect(event)" />
+        <input type="file" id="fileInput" accept="image/*" onchange="handleFileSelect(event)" />
         <img id="previewImg" class="preview-img hidden" alt="Anteprima" />
       </label>
       <div class="btn-row hidden" id="ocrActions">
@@ -520,6 +531,12 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+    function formatReasonHtml(str) {
+      return escapeHtml(str)
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
     }
 
     function formatTenScale(score100) {
@@ -636,7 +653,7 @@
         : "";
 
       const techReasonsHtml = (data.tech_reasons || []).length
-        ? `<ul style="padding-left:1.2rem;margin:0.4rem 0;">${data.tech_reasons.map(r => `<li>${escapeHtml(r)}</li>`).join("")}</ul>`
+        ? `<ul style="padding-left:1.2rem;margin:0.4rem 0;">${data.tech_reasons.map(r => `<li>${formatReasonHtml(r)}</li>`).join("")}</ul>`
         : `<p style="color:#16A34A;margin:0.4rem 0;">Nessun dominio sospetto, link ingannevole o IBAN anomalo rilevato.</p>`;
 
       const techUrlsHtml = (data.tech_urls || []).length

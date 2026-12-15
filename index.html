@@ -6,9 +6,9 @@
   <title>TrustPulse Shield</title>
   <link rel="preconnect" href="https://trustpulse-shield.streamlit.app" crossorigin />
   <link rel="dns-prefetch" href="https://trustpulse-shield.streamlit.app" />
-  <link rel="manifest" href="manifest.json?v=6" />
-  <link rel="icon" type="image/png" sizes="512x512" href="logo.png?v=6" />
-  <link rel="apple-touch-icon" href="logo.png?v=6" />
+  <link rel="manifest" href="manifest.json?v=7" />
+  <link rel="icon" type="image/png" sizes="512x512" href="logo.png?v=7" />
+  <link rel="apple-touch-icon" href="logo.png?v=7" />
   <meta name="theme-color" content="#0E1117" />
   <style>
     html, body {
@@ -23,21 +23,31 @@
       position: fixed;
       inset: 0;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
+      gap: 20px;
       background: #0E1117;
       z-index: 10;
     }
-    .spinner {
-      width: 32px;
-      height: 32px;
-      border: 3px solid rgba(56, 189, 248, 0.2);
-      border-top-color: #38BDF8;
-      border-radius: 50%;
-      animation: spin 0.7s linear infinite;
+    #loader img {
+      width: 92px;
+      height: 92px;
+      border-radius: 20px;
     }
-    @keyframes spin {
-      to { transform: rotate(360deg); }
+    .progress-track {
+      width: 180px;
+      height: 5px;
+      background: rgba(56, 189, 248, 0.18);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #1D4ED8, #38BDF8);
+      border-radius: 999px;
+      transition: width 0.25s ease;
     }
     iframe {
       border: none;
@@ -51,11 +61,34 @@
   </style>
 </head>
 <body>
-  <div id="loader"><div class="spinner"></div></div>
+  <div id="loader">
+    <img src="logo.png?v=7" alt="TrustPulse Shield" />
+    <div class="progress-track">
+      <div class="progress-bar" id="bar"></div>
+    </div>
+  </div>
   <iframe
     src="https://trustpulse-shield.streamlit.app/?embed=true"
     allow="clipboard-read; clipboard-write"
-    onload="document.getElementById('loader').style.display='none'"
+    onload="finishLoad()"
   ></iframe>
+  <script>
+    const bar = document.getElementById("bar");
+    let progress = 12;
+    bar.style.width = progress + "%";
+    const timer = setInterval(() => {
+      if (progress < 88) {
+        progress += Math.max(2, (88 - progress) * 0.14);
+        bar.style.width = progress + "%";
+      }
+    }, 180);
+    function finishLoad() {
+      clearInterval(timer);
+      bar.style.width = "100%";
+      setTimeout(() => {
+        document.getElementById("loader").style.display = "none";
+      }, 150);
+    }
+  </script>
 </body>
 </html>

@@ -3,91 +3,690 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>TrustPulse Shield</title>
-  <link rel="preconnect" href="https://trustpulse-shield.streamlit.app" crossorigin />
-  <link rel="dns-prefetch" href="https://trustpulse-shield.streamlit.app" />
-  <link rel="manifest" href="manifest.json?v=7" />
-  <link rel="icon" type="image/png" sizes="512x512" href="logo.png?v=7" />
-  <link rel="apple-touch-icon" href="logo.png?v=7" />
+  <title>TrustPulse Shield — Difesa Anti-Truffa AI</title>
+  <link rel="manifest" href="manifest.json?v=8" />
+  <link rel="icon" type="image/png" sizes="512x512" href="logo.png?v=8" />
+  <link rel="apple-touch-icon" href="logo.png?v=8" />
   <meta name="theme-color" content="#0E1117" />
   <style>
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100vw;
-      height: 100dvh;
-      overflow: hidden;
-      background: #0E1117;
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-alt: #F1F5F9;
+      --border: #E2E8F0;
+      --text: #0F172A;
+      --muted: #64748B;
+      --accent: #1D4ED8;
+      --accent-hover: #1E40AF;
+      --shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
     }
-    #loader {
-      position: fixed;
-      inset: 0;
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0E1117;
+        --surface: #161B22;
+        --surface-alt: #1F2630;
+        --border: #30363D;
+        --text: #F1F5F9;
+        --muted: #94A3B8;
+        --accent: #38BDF8;
+        --accent-hover: #0EA5E9;
+        --shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 3.5rem 1rem;
+    }
+    .hero {
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 20px;
-      background: #0E1117;
-      z-index: 10;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+      padding: 0.5rem 0 1.25rem 0;
     }
-    #loader img {
-      width: 92px;
-      height: 92px;
+    .hero img {
+      width: 96px;
+      height: 96px;
+      object-fit: contain;
       border-radius: 20px;
+      box-shadow: var(--shadow);
     }
-    .progress-track {
-      width: 180px;
-      height: 5px;
-      background: rgba(56, 189, 248, 0.18);
+    .brand { text-align: center; }
+    .brand-top { font-size: 2rem; font-weight: 900; letter-spacing: 0.14em; line-height: 1.1; }
+    .brand-sub { font-size: 1.25rem; font-weight: 800; letter-spacing: 0.32em; color: var(--accent); margin: 0.15rem 0 0.4rem 0; }
+    .brand-slogan { font-size: 0.95rem; color: var(--muted); margin: 0; }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      background: var(--surface-alt);
+      padding: 0.35rem;
+      border-radius: 14px;
+      margin-bottom: 1rem;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 0.7rem 0.6rem;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.15rem;
+      margin-bottom: 1rem;
+    }
+    .card h3, .card h4 { margin: 0 0 0.65rem 0; }
+    textarea {
+      width: 100%;
+      min-height: 140px;
+      padding: 0.85rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.96rem;
+      resize: vertical;
+      outline: none;
+    }
+    textarea:focus { border-color: var(--accent); }
+
+    .btn-row {
+      display: flex;
+      gap: 0.65rem;
+      margin-top: 0.85rem;
+      flex-wrap: wrap;
+    }
+    .btn {
+      border: none;
+      border-radius: 11px;
+      padding: 0.75rem 1.2rem;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary {
+      background: #1D4ED8;
+      color: #FFFFFF;
+      flex: 1 1 200px;
+    }
+    .btn-secondary {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      flex: 0 1 120px;
+    }
+
+    .upload-box {
+      border: 2px dashed var(--border);
+      border-radius: 14px;
+      padding: 1.4rem 1rem;
+      text-align: center;
+      cursor: pointer;
+      background: var(--bg);
+    }
+    .upload-box input { display: none; }
+    .preview-img {
+      max-width: 100%;
+      max-height: 280px;
+      border-radius: 12px;
+      margin: 0.85rem auto 0 auto;
+      display: block;
+      object-fit: contain;
+    }
+
+    .hidden { display: none !important; }
+
+    .loader-box {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      padding: 1rem 1.15rem;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-bottom: 1rem;
+    }
+    .spinner {
+      width: 24px;
+      height: 24px;
+      flex: 0 0 24px;
+      border: 3px solid rgba(56, 189, 248, 0.25);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .verdict {
+      border-radius: 14px;
+      padding: 1.1rem 1.25rem;
+      margin-bottom: 1rem;
+      border-left: 6px solid;
+    }
+    .verdict h3 { margin: 0 0 0.35rem 0; font-size: 1.12rem; }
+    .verdict p { margin: 0; font-size: 0.94rem; }
+    .verdict-high { background: #FEF2F2; border-left-color: #DC2626; color: #7F1D1D; }
+    .verdict-high h3 { color: #991B1B; }
+    .verdict-medium { background: #FFFBEB; border-left-color: #D97706; color: #78350F; }
+    .verdict-medium h3 { color: #92400E; }
+    .verdict-low { background: #F0FDF4; border-left-color: #16A34A; color: #14532D; }
+    .verdict-low h3 { color: #166534; }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+      margin-bottom: 0.85rem;
+    }
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.75rem;
+      text-align: center;
+    }
+    .metric-label { font-size: 0.76rem; color: var(--muted); }
+    .metric-val { font-size: 1.35rem; font-weight: 800; margin-top: 0.15rem; }
+
+    .risk-track {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-alt);
       border-radius: 999px;
       overflow: hidden;
+      margin-bottom: 1rem;
     }
-    .progress-bar {
-      width: 0%;
-      height: 100%;
-      background: linear-gradient(90deg, #1D4ED8, #38BDF8);
+    .risk-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 0.9rem;
+    }
+    @media (max-width: 720px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .brand-top { font-size: 1.7rem; }
+      .hero img { width: 82px; height: 82px; }
+    }
+
+    .action-box {
+      background: rgba(29, 78, 216, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 10px;
+      padding: 0.75rem 0.9rem;
+      margin: 0.75rem 0;
+      font-size: 0.92rem;
+    }
+    .pill-tag {
+      display: inline-block;
+      background: #EFF6FF;
+      color: #1D4ED8;
+      border: 1px solid #BFDBFE;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.2rem 0.6rem;
       border-radius: 999px;
-      transition: width 0.25s ease;
+      margin: 0.2rem 0.3rem 0.2rem 0;
     }
-    iframe {
-      border: none;
-      position: fixed;
-      top: -12px;
-      left: -6px;
-      width: calc(100vw + 12px);
-      height: calc(100dvh + 72px);
+    .pill-warn {
+      display: inline-block;
+      background: #FEF2F2;
+      color: #B91C1C;
+      border: 1px solid #FECACA;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      margin: 0.2rem 0.3rem 0.2rem 0;
+    }
+    .url-code {
       display: block;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.45rem 0.65rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      word-break: break-all;
+      margin-top: 0.4rem;
+    }
+
+    .share-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 0.65rem; margin: 0.5rem 0 0.85rem 0; }
+    .share-icon-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 44px; height: 44px; border-radius: 12px; color: #FFFFFF;
+      text-decoration: none;
+    }
+    .btn-wa { background: #25D366; }
+    .btn-fb { background: #1877F2; }
+    .btn-th { background: #0F172A; border: 1px solid #334155; }
+    .btn-ig { background: linear-gradient(45deg, #F58529, #DD2A7B, #8134AF); }
+    .btn-tt { background: #111827; border: 1px solid #374151; }
+
+    .share-pre {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.8rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 0.5rem 0;
+    }
+
+    .support-card {
+      background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+      border: 1px solid #FDE68A;
+      border-radius: 14px;
+      padding: 1rem 1.2rem;
+      margin-top: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      color: #78350F;
+    }
+    .support-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 0.6rem 1.1rem;
+      border-radius: 10px;
+      text-decoration: none;
+    }
+
+    details {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0.85rem 1.05rem;
+      margin-top: 1rem;
+    }
+    summary { font-weight: 700; cursor: pointer; }
+
+    .footer-note {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 1.75rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .verdict-high { background: rgba(127, 29, 29, 0.32); border-left-color: #EF4444; color: #FECACA; }
+      .verdict-high h3 { color: #FCA5A5; }
+      .verdict-medium { background: rgba(120, 53, 15, 0.32); border-left-color: #F59E0B; color: #FDE68A; }
+      .verdict-medium h3 { color: #FCD34D; }
+      .verdict-low { background: rgba(20, 83, 45, 0.32); border-left-color: #22C55E; color: #BBF7D0; }
+      .verdict-low h3 { color: #86EFAC; }
+      .pill-tag { background: rgba(30, 58, 138, 0.4); color: #93C5FD; border-color: rgba(96, 165, 250, 0.35); }
+      .pill-warn { background: rgba(127, 29, 29, 0.4); color: #FCA5A5; border-color: rgba(248, 113, 113, 0.35); }
+      .support-card {
+        background: linear-gradient(135deg, rgba(120, 53, 15, 0.35) 0%, rgba(146, 64, 14, 0.25) 100%);
+        border-color: rgba(251, 191, 36, 0.35);
+        color: #FDE68A;
+      }
     }
   </style>
 </head>
 <body>
-  <div id="loader">
-    <img src="logo.png?v=7" alt="TrustPulse Shield" />
-    <div class="progress-track">
-      <div class="progress-bar" id="bar"></div>
+  <div class="container">
+    <header class="hero">
+      <img src="logo.png?v=8" alt="TrustPulse Shield" />
+      <div class="brand">
+        <div class="brand-top">TRUSTPULSE</div>
+        <div class="brand-sub">SHIELD</div>
+        <p class="brand-slogan">Protezione anti-phishing &amp; anti-frode in tempo reale</p>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tabBtnText" onclick="switchTab('text')">💬 Messaggio o Email</button>
+      <button class="tab-btn" id="tabBtnOcr" onclick="switchTab('ocr')">📸 Screenshot / Fattura</button>
     </div>
+
+    <section id="panelText" class="card">
+      <h4>Incolla il testo sospetto da verificare</h4>
+      <textarea id="inputText" placeholder="Esempio: 'AVVISO BANCA: Il tuo conto è stato sospeso, clicca qui...' oppure una richiesta di cambio IBAN..."></textarea>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btnScanText" onclick="analyzeText()">🛡️ Avvia Scansione</button>
+        <button class="btn btn-secondary" onclick="clearText()">🗑️ Svuota</button>
+      </div>
+    </section>
+
+    <section id="panelOcr" class="card hidden">
+      <h4>Carica uno screenshot WhatsApp, SMS, email o fattura</h4>
+      <p style="font-size:0.86rem;color:var(--muted);margin-top:0;">Supporta anche screenshot in modalità scura (Dark Mode) e foto di documenti cartacei.</p>
+      <label class="upload-box" for="fileInput">
+        <div><strong>📤 Tocca per scegliere un'immagine</strong></div>
+        <div style="font-size:0.82rem;color:var(--muted);margin-top:0.25rem;">PNG, JPG, JPEG o WEBP</div>
+        <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp" onchange="handleFileSelect(event)" />
+        <img id="previewImg" class="preview-img hidden" alt="Anteprima" />
+      </label>
+      <div class="btn-row hidden" id="ocrActions">
+        <button class="btn btn-primary" id="btnScanOcr" onclick="analyzeImage()">🔍 Estrai Testo e Analizza</button>
+        <button class="btn btn-secondary" onclick="clearImage()">🗑️ Svuota</button>
+      </div>
+    </section>
+
+    <div id="loaderBox" class="loader-box hidden">
+      <div class="spinner"></div>
+      <div id="loaderText" style="font-size:0.93rem;">🛡️ TrustPulse Shield sta analizzando link, IBAN e contesto psicologico...</div>
+    </div>
+
+    <div id="errorBox" class="verdict verdict-high hidden"></div>
+    <div id="resultsRoot" class="hidden"></div>
+
+    <details>
+      <summary>ℹ️ Come Funziona &amp; Privacy</summary>
+      <div style="margin-top:0.7rem;font-size:0.9rem;color:var(--muted);">
+        <p><strong>1. Controllo Tecnico Profondo:</strong> analizza link, domini appena registrati, estensioni a rischio e anomalie nei codici IBAN.</p>
+        <p><strong>2. Intelligenza Artificiale Contestuale:</strong> riconosce anche le truffe senza link (come <em>"Ciao mamma ho rotto il telefono"</em> o il falso CEO).</p>
+        <p style="margin-bottom:0;"><strong>🔒 Privacy:</strong> nessun testo o immagine viene salvato.</p>
+      </div>
+    </details>
+
+    <div class="support-card">
+      <div style="font-size:0.9rem;">
+        <strong>Ti è utile TrustPulse Shield?</strong><br />
+        L'app è gratuita per tutti: un piccolo contributo aiuta a coprire i costi AI e migliorare lo scudo.
+      </div>
+      <a href="https://www.paypal.me/VBelfiore1989" target="_blank" rel="noopener noreferrer" class="support-btn">❤️ SUPPORTA L'APP</a>
+    </div>
+
+    <footer class="footer-note">
+      🛡️ <strong>TrustPulse Shield</strong> — Strumento di supporto alla prevenzione delle frodi digitali. In caso di dubbio su operazioni bancarie, contatta sempre la tua banca tramite i canali ufficiali.
+    </footer>
   </div>
-  <iframe
-    src="https://trustpulse-shield.streamlit.app/?embed=true"
-    allow="clipboard-read; clipboard-write"
-    onload="finishLoad()"
-  ></iframe>
+
   <script>
-    const bar = document.getElementById("bar");
-    let progress = 12;
-    bar.style.width = progress + "%";
-    const timer = setInterval(() => {
-      if (progress < 88) {
-        progress += Math.max(2, (88 - progress) * 0.14);
-        bar.style.width = progress + "%";
+    const API_BASE = "https://trustpulse-api-19g9.onrender.com";
+    const APP_PUBLIC_URL = "https://vflarex89.github.io/trustpulse-web/";
+    let selectedFile = null;
+
+    fetch(`${API_BASE}/health`).catch(() => {});
+
+    function switchTab(tab) {
+      document.getElementById("tabBtnText").classList.toggle("active", tab === "text");
+      document.getElementById("tabBtnOcr").classList.toggle("active", tab === "ocr");
+      document.getElementById("panelText").classList.toggle("hidden", tab !== "text");
+      document.getElementById("panelOcr").classList.toggle("hidden", tab !== "ocr");
+    }
+
+    function clearText() {
+      document.getElementById("inputText").value = "";
+      hideFeedback();
+    }
+
+    function clearImage() {
+      selectedFile = null;
+      document.getElementById("fileInput").value = "";
+      document.getElementById("previewImg").classList.add("hidden");
+      document.getElementById("ocrActions").classList.add("hidden");
+      hideFeedback();
+    }
+
+    function handleFileSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      selectedFile = file;
+      const preview = document.getElementById("previewImg");
+      preview.src = URL.createObjectURL(file);
+      preview.classList.remove("hidden");
+      document.getElementById("ocrActions").classList.remove("hidden");
+    }
+
+    function hideFeedback() {
+      document.getElementById("errorBox").classList.add("hidden");
+      document.getElementById("resultsRoot").classList.add("hidden");
+    }
+
+    function setLoading(isLoading, msg) {
+      const box = document.getElementById("loaderBox");
+      document.getElementById("btnScanText").disabled = isLoading;
+      document.getElementById("btnScanOcr").disabled = isLoading;
+      if (isLoading) {
+        document.getElementById("loaderText").textContent = msg;
+        box.classList.remove("hidden");
+      } else {
+        box.classList.add("hidden");
       }
-    }, 180);
-    function finishLoad() {
-      clearInterval(timer);
-      bar.style.width = "100%";
-      setTimeout(() => {
-        document.getElementById("loader").style.display = "none";
-      }, 150);
+    }
+
+    function showError(msg) {
+      const box = document.getElementById("errorBox");
+      box.innerHTML = `<h3>⚠️ Errore</h3><p>${escapeHtml(msg)}</p>`;
+      box.classList.remove("hidden");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatTenScale(score100) {
+      const clamped = Math.min(Math.max(Number(score100) || 0, 0), 100);
+      const val = Math.round((clamped / 10) * 10) / 10;
+      return Number.isInteger(val) ? String(val) : val.toFixed(1);
+    }
+
+    async function analyzeText() {
+      const text = document.getElementById("inputText").value.trim();
+      hideFeedback();
+      if (!text) {
+        showError("Inserisci prima un testo da analizzare.");
+        return;
+      }
+      setLoading(true, "🛡️ Analisi di link, IBAN e contesto psicologico in corso...");
+      try {
+        const res = await fetch(`${API_BASE}/api/analyze-text`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Errore durante la scansione.");
+        renderResults(data, text);
+      } catch (err) {
+        showError(err.message || "Impossibile contattare il server. Riprova tra pochi secondi.");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    async function analyzeImage() {
+      hideFeedback();
+      if (!selectedFile) {
+        showError("Carica prima uno screenshot da analizzare.");
+        return;
+      }
+      setLoading(true, "👁️ Lettura ottica dello screenshot e analisi anti-frode in corso...");
+      try {
+        const fd = new FormData();
+        fd.append("file", selectedFile);
+        const res = await fetch(`${API_BASE}/api/analyze-image`, {
+          method: "POST",
+          body: fd
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Errore durante la lettura dell'immagine.");
+        renderResults(data, data.extracted_text || "");
+      } catch (err) {
+        showError(err.message || "Impossibile analizzare l'immagine. Riprova tra pochi secondi.");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function buildShareText(analyzedText, finalScore, category, ai) {
+      const scoreStr = formatTenScale(finalScore);
+      let badge = `✅ CONTROLLO SUPERATO (${scoreStr}/10)`;
+      if (finalScore >= 75) badge = `🚨 ATTENZIONE TRUFFA (${scoreStr}/10)`;
+      else if (finalScore >= 35) badge = `⚠️ MESSAGGIO SOSPETTO (${scoreStr}/10)`;
+
+      let cleaned = analyzedText.trim().replace(/\s+/g, " ");
+      if (cleaned.length > 260) cleaned = cleaned.slice(0, 257) + "...";
+
+      let summary = ai.available && ai.explanation ? ai.explanation.trim() : "Verifica completata tramite analisi tecnica e AI.";
+      if (summary.length > 220) summary = summary.slice(0, 217) + "...";
+
+      const action = ai.available && ai.recommended_action
+        ? ai.recommended_action.trim()
+        : "Non cliccare su link sospetti e verifica sempre tramite canali ufficiali.";
+
+      return `🛡️ Analisi TrustPulse Shield\nEsito: ${badge}\nCategoria: ${category}\n\n📩 Messaggio verificato:\n"${cleaned}"\n\n🔍 Analisi: ${summary}\n💡 Consiglio: ${action}\n\n#TrustPulseShield #AntiTruffa #SicurezzaDigitale`;
+    }
+
+    function renderResults(data, analyzedText) {
+      const finalScore = Number(data.final_score) || 0;
+      const techScore = Number(data.tech_score) || 0;
+      const ai = data.ai || {};
+      const finalStr = formatTenScale(finalScore);
+      const aiStr = ai.available ? `${formatTenScale(ai.ai_risk_score)}/10` : "N/D";
+      const techStr = `${formatTenScale(techScore)}/10`;
+
+      let verdictClass = "verdict-low";
+      let verdictTitle = `✅ NESSUNA MINACCIA EVIDENTE (${finalStr}/10)`;
+      let verdictDesc = "Non sono emersi indicatori tipici di phishing o manipolazione.";
+      let cat = ai.available && ai.scam_category ? ai.scam_category : "Messaggio apparentemente legittimo";
+      let barColor = "#16A34A";
+
+      if (finalScore >= 75) {
+        verdictClass = "verdict-high";
+        verdictTitle = `🚨 ALTO RISCHIO DI TRUFFA (${finalStr}/10)`;
+        verdictDesc = "Non cliccare su eventuali link, non fornire codici OTP e non effettuare pagamenti.";
+        cat = ai.available && ai.scam_category ? ai.scam_category : "Comunicazione altamente sospetta";
+        barColor = "#DC2626";
+      } else if (finalScore >= 35) {
+        verdictClass = "verdict-medium";
+        verdictTitle = `⚠️ ATTENZIONE — RICHIEDE VERIFICA (${finalStr}/10)`;
+        verdictDesc = "Alcuni segnali richiedono prudenza. Contatta il mittente tramite un canale ufficiale.";
+        cat = ai.available && ai.scam_category ? ai.scam_category : "Elementi insoliti rilevati";
+        barColor = "#D97706";
+      }
+
+      const ocrDetails = data.extracted_text
+        ? `<details style="margin:0 0 1rem 0;"><summary>📝 Testo estratto dallo screenshot</summary><pre class="share-pre">${escapeHtml(data.extracted_text)}</pre></details>`
+        : "";
+
+      const triggersHtml = (ai.psychological_triggers || []).length
+        ? `<div style="margin-top:0.6rem;"><strong>Leve psicologiche:</strong><div>${ai.psychological_triggers.map(t => `<span class="pill-tag">🎯 ${escapeHtml(t)}</span>`).join("")}</div></div>`
+        : "";
+
+      const b2bHtml = (ai.b2b_flags || []).length
+        ? `<div style="margin-top:0.6rem;"><strong>Alert Azienda / B2B:</strong><div>${ai.b2b_flags.map(f => `<span class="pill-warn">🏢 ${escapeHtml(f)}</span>`).join("")}</div></div>`
+        : "";
+
+      const techReasonsHtml = (data.tech_reasons || []).length
+        ? `<ul style="padding-left:1.2rem;margin:0.4rem 0;">${data.tech_reasons.map(r => `<li>${escapeHtml(r)}</li>`).join("")}</ul>`
+        : `<p style="color:#16A34A;margin:0.4rem 0;">Nessun dominio sospetto, link ingannevole o IBAN anomalo rilevato.</p>`;
+
+      const techUrlsHtml = (data.tech_urls || []).length
+        ? `<div style="margin-top:0.75rem;"><strong>Link estratti:</strong>${data.tech_urls.map(u => `<code class="url-code">${escapeHtml(u)}</code>`).join("")}</div>`
+        : "";
+
+      const shareText = buildShareText(analyzedText, finalScore, cat, ai);
+      const encText = encodeURIComponent(shareText);
+      const encUrl = encodeURIComponent(APP_PUBLIC_URL);
+
+      const root = document.getElementById("resultsRoot");
+      root.innerHTML = `
+        ${ocrDetails}
+        <div class="verdict ${verdictClass}">
+          <h3>${verdictTitle}</h3>
+          <p><strong>Valutazione:</strong> ${escapeHtml(cat)}<br />${verdictDesc}</p>
+        </div>
+
+        <div class="metrics">
+          <div class="metric-card"><div class="metric-label">Rischio Globale</div><div class="metric-val">${finalStr}/10</div></div>
+          <div class="metric-card"><div class="metric-label">Score AI</div><div class="metric-val">${aiStr}</div></div>
+          <div class="metric-card"><div class="metric-label">Score Tecnico</div><div class="metric-val">${techStr}</div></div>
+        </div>
+
+        <div class="risk-track"><div class="risk-fill" style="width:${Math.min(Math.max(finalScore, 4), 100)}%;background:${barColor};"></div></div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h4>🧠 Valutazione AI &amp; Ingegneria Sociale</h4>
+            <p style="margin:0.3rem 0;">${escapeHtml(ai.explanation || "Analisi AI temporaneamente non disponibile.")}</p>
+            ${ai.recommended_action ? `<div class="action-box"><strong>💡 Azione consigliata:</strong> ${escapeHtml(ai.recommended_action)}</div>` : ""}
+            ${triggersHtml}
+            ${b2bHtml}
+          </div>
+          <div class="card">
+            <h4>🔍 Controlli Tecnici (URL, Domini &amp; IBAN)</h4>
+            ${techReasonsHtml}
+            ${techUrlsHtml}
+          </div>
+        </div>
+
+        <div class="card">
+          <h4>📤 Condividi l'esito</h4>
+          <div class="share-bar">
+            <a href="https://api.whatsapp.com/send?text=${encText}" target="_blank" rel="noopener noreferrer" class="share-icon-btn btn-wa" title="WhatsApp">WA</a>
+            <a href="https://www.facebook.com/sharer/sharer.php?u=${encUrl}&quote=${encText}" target="_blank" rel="noopener noreferrer" class="share-icon-btn btn-fb" title="Facebook">FB</a>
+            <a href="https://www.threads.net/intent/post?text=${encText}" target="_blank" rel="noopener noreferrer" class="share-icon-btn btn-th" title="Threads">@</a>
+            <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" class="share-icon-btn btn-ig" title="Instagram">IG</a>
+            <a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" class="share-icon-btn btn-tt" title="TikTok">TT</a>
+            <button class="btn btn-secondary" onclick="copyShareText()" id="btnCopyShare" style="flex:0 0 auto;">📋 Copia testo</button>
+          </div>
+          <pre class="share-pre" id="sharePre">${escapeHtml(shareText)}</pre>
+        </div>
+      `;
+      root.classList.remove("hidden");
+      root.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function copyShareText() {
+      const text = document.getElementById("sharePre").textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.getElementById("btnCopyShare");
+        btn.textContent = "✅ Copiato!";
+        setTimeout(() => { btn.textContent = "📋 Copia testo"; }, 1800);
+      });
     }
   </script>
 </body>

@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>TrustPulse Shield — Anti-Phishing & Anti-Fraud AI</title>
-  <link rel="manifest" href="manifest.json?v=13" />
-  <link rel="icon" type="image/png" sizes="512x512" href="logo.png?v=13" />
-  <link rel="apple-touch-icon" href="logo.png?v=13" />
+  <link rel="manifest" href="manifest.json?v=15" />
+  <link rel="icon" type="image/png" sizes="512x512" href="logo.png?v=15" />
+  <link rel="apple-touch-icon" href="logo.png?v=15" />
   <meta name="theme-color" content="#0E1117" />
   <style>
     :root {
@@ -45,40 +45,15 @@
     .container {
       max-width: 980px;
       margin: 0 auto;
-      padding: 0.9rem 1rem 3.5rem 1rem;
+      padding: 1.25rem 1rem 3.5rem 1rem;
     }
-    .topbar {
-      display: flex;
-      justify-content: flex-end;
-      margin-bottom: 0.35rem;
-    }
-    .lang-select {
-      appearance: none;
-      -webkit-appearance: none;
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 0.38rem 1.85rem 0.38rem 0.7rem;
-      font: inherit;
-      font-size: 0.84rem;
-      font-weight: 700;
-      cursor: pointer;
-      outline: none;
-      background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
-      background-position: calc(100% - 14px) calc(50% - 2px), calc(100% - 9px) calc(50% - 2px);
-      background-size: 5px 5px, 5px 5px;
-      background-repeat: no-repeat;
-    }
-    .lang-select:focus { border-color: var(--accent); }
-
     .hero {
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 1.25rem;
       flex-wrap: wrap;
-      padding: 0.25rem 0 1.25rem 0;
+      padding: 0.5rem 0 1.25rem 0;
     }
     .hero img {
       width: 96px;
@@ -393,6 +368,30 @@
       padding-top: 1rem;
       border-top: 1px solid var(--border);
     }
+    .lang-wrap {
+      margin-top: 0.9rem;
+      display: flex;
+      justify-content: center;
+    }
+    .lang-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.36rem 1.9rem 0.36rem 0.9rem;
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      outline: none;
+      background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+      background-position: calc(100% - 14px) calc(50% - 2px), calc(100% - 9px) calc(50% - 2px);
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+    }
+    .lang-select:focus { border-color: var(--accent); }
 
     @media (prefers-color-scheme: dark) {
       .verdict-high { background: rgba(127, 29, 29, 0.32); border-left-color: #EF4444; color: #FECACA; }
@@ -413,18 +412,8 @@
 </head>
 <body>
   <div class="container">
-    <div class="topbar">
-      <select id="langSelect" class="lang-select" aria-label="Language" onchange="changeLanguage(this.value)">
-        <option value="it">🇮🇹 Italiano</option>
-        <option value="en">🇬🇧 English</option>
-        <option value="es">🇪🇸 Español</option>
-        <option value="fr">🇫🇷 Français</option>
-        <option value="de">🇩🇪 Deutsch</option>
-      </select>
-    </div>
-
     <header class="hero">
-      <img src="logo.png?v=13" alt="TrustPulse Shield" />
+      <img src="logo.png?v=15" alt="TrustPulse Shield" />
       <div class="brand">
         <div class="brand-top">TRUSTPULSE</div>
         <div class="brand-sub">SHIELD</div>
@@ -479,7 +468,18 @@
       <a id="uiSupportBtn" href="https://www.paypal.me/VBelfiore1989" target="_blank" rel="noopener noreferrer" class="support-btn"></a>
     </div>
 
-    <footer id="uiFooter" class="footer-note"></footer>
+    <footer class="footer-note">
+      <div id="uiFooterText"></div>
+      <div class="lang-wrap">
+        <select id="langSelect" class="lang-select" aria-label="Language" onchange="changeLanguage(this.value)">
+          <option value="it">🇮🇹 Italiano</option>
+          <option value="en">🇬🇧 English</option>
+          <option value="es">🇪🇸 Español</option>
+          <option value="fr">🇫🇷 Français</option>
+          <option value="de">🇩🇪 Deutsch</option>
+        </select>
+      </div>
+    </footer>
   </div>
 
   <script>
@@ -836,7 +836,7 @@
       document.getElementById("uiHowBody").innerHTML = tr.howBody;
       document.getElementById("uiSupportText").innerHTML = tr.supportText;
       document.getElementById("uiSupportBtn").textContent = tr.supportBtn;
-      document.getElementById("uiFooter").innerHTML = tr.footer;
+      document.getElementById("uiFooterText").innerHTML = tr.footer;
 
       if (lastResult && !document.getElementById("resultsRoot").classList.contains("hidden")) {
         renderResults(lastResult, lastAnalyzedText, false);
